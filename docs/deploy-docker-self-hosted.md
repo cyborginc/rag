@@ -142,7 +142,7 @@ Use the following procedure to start all containers needed for this blueprint.
    ```
 
 
-9. Start the ingestion containers from the repo root. This pulls the prebuilt containers from NGC and deploys them on your system.
+9. Start the ingestion containers from the repo root. This builds the ingestor server image from source, pulls the other prebuilt containers, and deploys them on your system.
 
    ```bash
    docker compose -f deploy/compose/docker-compose-ingestor-server.yaml up -d
@@ -195,7 +195,7 @@ Use the following procedure to start all containers needed for this blueprint.
     ```
 
 
-10. Start the RAG containers from the repo root. This pulls the prebuilt containers from NGC and deploys them on your system.
+10. Start the RAG containers from the repo root. This builds the RAG server image from source, pulls the prebuilt frontend container from NGC, and deploys them on your system.
 
     ```bash
     docker compose -f deploy/compose/docker-compose-rag-server.yaml up -d
@@ -254,7 +254,6 @@ Use the following procedure to start all containers needed for this blueprint.
    compose-redis-1                         Up 5 minutes
    rag-frontend                            Up 9 minutes
    rag-server                              Up 9 minutes
-   cyborgdb-postgres                       Up 36 minutes (healthy)
    cyborgdb                                Up 35 minutes (healthy)
    minio                                   Up 35 minutes (healthy)
    ```
@@ -317,7 +316,7 @@ After the first time you deploy the RAG Blueprint successfully, you can consider
    docker compose -f deploy/compose/docker-compose-*-server.yaml up -d --build
    ```
 
-- By default, GPU accelerated Milvus DB is deployed. You can choose the GPU ID to allocate by using the below env variable.
+- By default, GPU accelerated CyborgDB is deployed. You can choose the GPU ID to allocate by using the below env variable.
 
    ```bash
    VECTORSTORE_GPU_DEVICE_ID=0

@@ -48,7 +48,7 @@ You can enable text-only ingestion for the [NVIDIA RAG Blueprint](readme.md). Fo
 5. Once the ingestion and rag servers are deployed, open the [ingestion notebook](../notebooks/ingestion_api_usage.ipynb) and follow the steps. While trying out the the `Upload Document Endpoint` set the payload to below.
    ```bash
        data = {
-        "vdb_endpoint": "http://milvus:19530",
+        "vdb_endpoint": "http://cyborgdb:8000",
         "collection_name": collection_name,
         "split_options": {
             "chunk_size": 1024,

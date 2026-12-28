@@ -68,7 +68,7 @@ Use the following procedure to start all containers needed for this blueprint.
    ```
 
 
-3. Start the ingestion containers from the repo root. This pulls the prebuilt containers from NGC and deploys it on your system.
+3. Start the ingestion containers from the repo root. This builds the ingestor server image from source, pulls the other prebuilt containers, and deploys them on your system.
 
    ```bash
    docker compose -f deploy/compose/docker-compose-ingestor-server.yaml up -d
@@ -129,7 +129,7 @@ Use the following procedure to start all containers needed for this blueprint.
     ```
 
 
-4. Start the rag containers from the repo root. This pulls the prebuilt containers from NGC and deploys it on your system.
+4. Start the rag containers from the repo root. This builds the RAG server image from source, pulls the prebuilt frontend container from NGC, and deploys them on your system.
 
    ```bash
    docker compose -f deploy/compose/docker-compose-rag-server.yaml up -d
@@ -190,7 +190,6 @@ Use the following procedure to start all containers needed for this blueprint.
    compose-redis-1                         Up 5 minutes
    rag-frontend                            Up 9 minutes
    rag-server                              Up 9 minutes
-   cyborgdb-postgres                       Up 36 minutes (healthy)
    cyborgdb                                Up 35 minutes (healthy)
    minio                                   Up 35 minutes (healthy)
    ```

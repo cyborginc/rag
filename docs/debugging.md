@@ -35,7 +35,7 @@ After starting your ingestion containers, verify these core services are healthy
 **Required Core Services:**
 - `ingestor-server` (Port 8082) - Main ingestion API
 - `nv-ingest-ms-runtime` (Port 7670) - Document processing engine
-- `milvus` (Port 19530) - Vector database
+- `cyborgdb` (Port 9200) - Vector database
 - `redis` (Port 6379) - Task queue
 
 ### 2. Verify Container Status After Deployment
@@ -45,7 +45,7 @@ After starting your ingestion containers, verify these core services are healthy
 docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 
 # Check specifically for ingestion-related containers
-docker ps | grep -E "(ingestor-server|nv-ingest|nemoretriever-embedding|milvus|redis)"
+docker ps | grep -E "(ingestor-server|nv-ingest|nemoretriever-embedding|cyborgdb|redis)"
 ```
 
    *Example Output*
@@ -57,9 +57,8 @@ docker ps | grep -E "(ingestor-server|nv-ingest|nemoretriever-embedding|milvus|r
    compose-redis-1                         Up 5 minutes
    rag-frontend                            Up 9 minutes
    rag-server                              Up 9 minutes
-   milvus-standalone                       Up 36 minutes
-   milvus-minio                            Up 35 minutes (healthy)
-   milvus-etcd                             Up 35 minutes (healthy)
+   cyborgdb                                Up 35 minutes (healthy)
+   minio                                   Up 35 minutes (healthy)
    nemoretriever-ranking-ms                Up 38 minutes (healthy)
    compose-page-elements-1                 Up 38 minutes
    compose-paddle-1                        Up 38 minutes
@@ -106,7 +105,7 @@ After starting your RAG containers, verify these core services are healthy:
 
 **Required Core Services:**
 - `rag-server` (Port 8081) - Main RAG API orchestrator
-- `milvus` (Port 19530) - Vector database
+- `cyborgdb` (Port 9200) - Vector database
 
 ### 2. Test Retrieval Service Health
 
@@ -169,11 +168,11 @@ docker logs nemoretriever-embedding-ms --tail 100
 
 **Vector Database Connection Issues:**
 ```bash
-# Check Milvus connectivity
-curl -X GET "http://localhost:9091/healthz"
+# Check CyborgDB connectivity
+curl -X GET "http://localhost:9200/v1/health"
 
-# Check Milvus logs for database errors
-docker logs milvus-standalone --tail 50
+# Check CyborgDB logs for database errors
+docker logs cyborgdb --tail 50
 ```
 
 **Embedding Service Issues:**
@@ -198,7 +197,7 @@ docker logs redis --tail 50
 
 **Check Collection Status:**
 ```bash
-# List collections in Milvus to verify data was stored
+# List collections in CyborgDB to verify data was stored
 curl -X GET "http://localhost:8082/collections"
 
 # Check ingestor-server logs for successful ingestion
