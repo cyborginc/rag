@@ -4,7 +4,7 @@
 -->
 # Configure Elasticsearch as Your Vector Database for NVIDIA RAG Blueprint
 
-The [NVIDIA RAG Blueprint](readme.md) supports multiple vector database backends including [CyborgDB](https://https://docs.cyborg.co/), [Milvus](https://milvus.io/docs), and [Elasticsearch](https://www.elastic.co/elasticsearch/vector-database).
+The [NVIDIA RAG Blueprint](readme.md) supports multiple vector database backends including [CyborgDB](https://docs.cyborg.co/), [Milvus](https://milvus.io/docs), and [Elasticsearch](https://www.elastic.co/elasticsearch/vector-database).
 Elasticsearch and Milvus can be used as an alternative to CyborgDB for storing and retrieving unencrypted document embeddings.
 
 After you have [deployed the blueprint](readme.md#Deployment-Options-for-RAG-Blueprint),
@@ -353,14 +353,14 @@ Refer to the steps above for detailed implementation guidance.
 
 Once your custom vector database implementation is complete, you need to build custom images for both the RAG server and Ingestor server:
 
-1. **Update image names in Docker Compose files:**
-   Edit `deploy/compose/docker-compose-rag-server.yaml` and change the image name:
+1. **Set image names in Docker Compose files:**
+   Edit `deploy/compose/docker-compose-rag-server.yaml` and add an image name:
    ```yaml
    services:
      rag-server:
        image: your-registry/your-rag-server:your-tag
    ```
-   Edit `deploy/compose/docker-compose-ingestor-server.yaml` and change the image name:
+   Edit `deploy/compose/docker-compose-ingestor-server.yaml` and add an image name:
    ```yaml
    services:
      ingestor-server:

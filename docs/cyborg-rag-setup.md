@@ -23,9 +23,9 @@ CyborgDB is an encrypted vector database proxy that provides end-to-end encrypti
 |---------|----------|---------|---------------|
 | **Primary Focus** | Encrypted vector search | High-performance vector search | Full-text + vector search |
 | **Encryption** | End-to-end client-side encryption | TLS/SSL only | TLS/SSL + optional at-rest |
-| **Architecture** | Proxy + backing store (Redis) | Standalone vector DB | Search engine with vector support |
+| **Architecture** | Service + embedded store (default) or external backing store | Standalone vector DB | Search engine with vector support |
 | **Zero-Trust** | ✅ Server never sees plaintext | ❌ Server processes plaintext | ❌ Server processes plaintext |
-| **Storage Backend** | Redis (or PostgreSQL) | Custom storage engine | Lucene-based indices |
+| **Storage Backend** | Embedded standalone store (default), Redis, PostgreSQL, or S3 | Custom storage engine | Lucene-based indices |
 | **GPU Acceleration** | ✅ Via NVIDIA cuVS | ✅ Native support | Limited |
 | **Encrypted Search** | ✅ Search on encrypted vectors | ❌ Must decrypt first | ❌ Must decrypt first |
 | **Key Management** | Client-side index keys | N/A | Server-side key management |
@@ -37,7 +37,7 @@ CyborgDB is an encrypted vector database proxy that provides end-to-end encrypti
 
 2. **Zero-Trust Architecture**: The CyborgDB server/proxy never has access to unencrypted vectors. Even during similarity search, computations are performed on encrypted data.
 
-3. **Database Proxy Model**: CyborgDB transforms existing databases (Redis, PostgreSQL) into encrypted vector stores, rather than being a standalone database.
+3. **Database Proxy Model**: CyborgDB can transform existing databases (Redis, PostgreSQL) into encrypted vector stores, or run on its own embedded store, which is what this blueprint deploys.
 
 ## Architecture Overview
 
@@ -64,7 +64,7 @@ CyborgDB is an encrypted vector database proxy that provides end-to-end encrypti
                               │ Encrypted storage
                               ▼
          ┌──────────────────────────────────────────┐
-         │      PostgreSQL Backing Store            │
+         │      Embedded Backing Store              │
          │     (Encrypted vectors at rest)          │
          └──────────────────────────────────────────┘
 ```
@@ -115,21 +115,21 @@ export APP_VECTORSTORE_INDEXKEY=$(cat index_key.txt)
 ### Deploy CyborgDB Services
 
 ```bash
-# Deploy CyborgDB with Postgres backend
-docker-compose -f deploy/compose/vectordb.yaml --profile cyborgdb up -d
+# Deploy CyborgDB with its embedded store
+docker compose -f deploy/compose/vectordb.yaml --profile cyborgdb up -d
 
 # Verify services are running
-docker ps | grep -E "cyborgdb|cyborgdb-postgres"
+docker ps | grep cyborgdb
 ```
 
 ### Deploy RAG Components
 
 ```bash
 # Deploy ingestion service with CyborgDB support
-docker-compose -f deploy/compose/docker-compose-ingestor-server.yaml up -d
+docker compose -f deploy/compose/docker-compose-ingestor-server.yaml up -d
 
 # Deploy RAG server with CyborgDB support
-docker-compose -f deploy/compose/docker-compose-rag-server.yaml up -d
+docker compose -f deploy/compose/docker-compose-rag-server.yaml up -d
 ```
 
 ## GPU to CPU Mode Switch
@@ -155,10 +155,10 @@ Comment out the entire deploy section that reserves GPU resources:
 #### Step 2: Change the CyborgDB Docker Image
 ```yaml
 # Change this line:
-image: cyborginc/cyborgdb-service:v0.13.0-gpu
+image: cyborginc/cyborgdb-service-cuda:0.16.1
 
 # To this:
-image: cyborginc/cyborgdb-service:v0.13.0
+image: cyborginc/cyborgdb-service:0.16.1
 ```
 
 ### 2. Restart Services
@@ -183,7 +183,8 @@ from cyborgdb import Client, EncryptedIndex
 index = EncryptedIndex(
     index_name="my_collection",
     index_key=index_key,  # 32-byte key
-    api=client.api
+    api=client.api,
+    api_client=client.api_client
 )
 
 # Vectors are encrypted client-side before upsert
@@ -221,8 +222,8 @@ results = index.query(query_vectors=query_vector, top_k=5)
 # Check if CyborgDB is running
 docker logs cyborgdb
 
-# Verify PostgreSQL backend is accessible
-docker exec cyborgdb-postgres pg_isready -U cyborgdb
+# Verify the service responds
+curl http://localhost:9200/v1/health
 ```
 
 #### 2. Encryption Key Issues
@@ -252,7 +253,7 @@ docker stats cyborgdb
 ### Migrating from Elasticsearch
 
 1. Extract dense vectors from Elasticsearch
-2. Set up CyborgDB with PostgreSQL backend
+2. Set up CyborgDB
 3. Batch upload vectors with encryption
 4. Update search queries to use CyborgDB client
 
